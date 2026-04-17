@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Strange Clinic — Advanced Dermatological Care</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cormorant Garamond (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            body: ['"DM Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50:  '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ─── Base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; }
+    h1, h2, h3 { font-family: 'Cormorant Garamond', Georgia, serif; }
+
+    /* ─── Noise texture overlay ──────────────────────────────── */
+    .noise::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 1;
+    }
+
+    /* ─── Hero parallax photo ────────────────────────────────── */
+    #hero-bg {
+      background-image:
+        linear-gradient(to right, rgba(15,23,42,0.88) 0%, rgba(15,23,42,0.55) 55%, rgba(15,23,42,0.15) 100%),
+        url('https://i.pinimg.com/originals/41/2e/1b/412e1b7e1c07e91cdb90b19d50e3dc4e.jpg');
+      background-size: cover;
+      background-position: center top;
+    }
+
+    /* ─── Appointment drawer ─────────────────────────────────── */
+    #apt-drawer {
+      transition: transform 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.4s ease;
+      transform: translateX(100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #apt-drawer.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Mobile expand (below button) */
+    #apt-mobile {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.45s cubic-bezier(0.4,0,0.2,1), opacity 0.35s ease;
+      opacity: 0;
+    }
+    #apt-mobile.open {
+      max-height: 900px;
+      opacity: 1;
+    }
+
+    /* ─── Subtle line-rule for section titles ────────────────── */
+    .ruled-title::before {
+      content: '';
+      display: inline-block;
+      width: 2.5rem; height: 2px;
+      background: #4f46e5;
+      margin-right: 0.75rem;
+      vertical-align: middle;
+      border-radius: 9999px;
+    }
+
+    /* ─── Card hover lift ────────────────────────────────────── */
+    .lift {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .lift:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px -12px rgba(79,70,229,0.18);
+    }
+
+    /* ─── Scroll-reveal fade-up ──────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── Input focus ring ───────────────────────────────────── */
+    .form-input:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.15);
+    }
+
+    /* ─── Nav blur ───────────────────────────────────────────── */
+    #navbar {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-600 antialiased">
+
+  <!-- ════════════════════════════════════════════════════════
+       NAVBAR
+  ════════════════════════════════════════════════════════ -->
+  <header id="navbar" class="fixed top-0 inset-x-0 z-50 bg-white/80 border-b border-slate-200/60">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="#hero" class="flex items-center gap-2.5 group">
+        <span class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs font-semibold tracking-wide">DS</span>
+        <span class="font-display text-lg text-slate-900 tracking-tight">Dr. Strange <span class="text-indigo-600">Clinic</span></span>
+      </a>
+
+      <!-- Desktop nav -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-500">
+        <a href="#profile"     class="hover:text-indigo-600 transition-colors">About</a>
+        <a href="#specialties" class="hover:text-indigo-600 transition-colors">Specialties</a>
+        <a href="#clinic"      class="hover:text-indigo-600 transition-colors">Clinic</a>
+        <a href="#book"        class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium shadow-sm shadow-indigo-200">
+          Book Appointment
+        </a>
+      </nav>
+
+      <!-- Mobile hamburger -->
+      <button id="mob-menu-btn" class="md:hidden text-slate-600 hover:text-indigo-600 transition-colors" aria-label="Open menu">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Mobile dropdown -->
+    <div id="mob-menu" class="hidden md:hidden border-t border-slate-100 bg-white px-6 py-4 space-y-3 text-sm font-medium text-slate-600">
+      <a href="#profile"     class="block hover:text-indigo-600 transition-colors" onclick="closeMobMenu()">About</a>
+      <a href="#specialties" class="block hover:text-indigo-600 transition-colors" onclick="closeMobMenu()">Specialties</a>
+      <a href="#clinic"      class="block hover:text-indigo-600 transition-colors" onclick="closeMobMenu()">Clinic</a>
+      <a href="#book"        class="block text-indigo-600 font-semibold"           onclick="closeMobMenu()">Book Appointment →</a>
+    </div>
+  </header>
+
+
+  <!-- ════════════════════════════════════════════════════════
+       HERO — split overlay layout
+  ════════════════════════════════════════════════════════ -->
+  <section id="hero" id-bg="hero-bg"
+    class="relative min-h-screen flex items-center noise overflow-hidden"
+    style="background-image: linear-gradient(to right, rgba(15,23,42,0.90) 0%, rgba(15,23,42,0.60) 55%, rgba(15,23,42,0.18) 100%), url('https://i.pinimg.com/originals/41/2e/1b/412e1b7e1c07e91cdb90b19d50e3dc4e.jpg'); background-size: cover; background-position: center top;">
+
+    <!-- Decorative indigo glow -->
+    <div class="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-indigo-600/20 blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-6 pt-28 pb-20 w-full">
+      <div class="max-w-2xl">
+
+        <!-- Eyebrow tag -->
+        <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-1.5 text-white/80 text-xs font-medium tracking-widest uppercase mb-8">
+          <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+          Board-Certified Dermatologist · NYC
+        </div>
+
+        <!-- Main heading -->
+        <div class="flex items-center gap-6 mb-6">
+          <h1 class="font-display text-6xl sm:text-7xl lg:text-8xl text-white leading-[1.02] tracking-tight">
+            Dr. Stephen<br/>
+            <em class="not-italic text-indigo-300">Strange</em>
+          </h1>
+          <img src="https://wallpapers.com/images/featured-full/doctor-strange-pictures-6es4yutxrbl0nas9.jpg" alt="Dr. Stephen Strange" class="w-32 h-40 sm:w-40 sm:h-52 object-cover rounded-2xl shadow-2xl border-2 border-indigo-400/40 shrink-0" />
+        </div>
+        <!-- Subtitle -->
+        <p class="text-lg sm:text-xl text-white/70 font-light leading-relaxed mb-10 max-w-lg">
+          Advanced Dermatological Care for Skin &amp; Hair — where clinical precision meets genuine compassion.
+        </p>
+
+        <!-- CTAs -->
+        <div class="flex flex-wrap gap-4">
+          <a href="#book"
+            class="inline-flex items-center gap-2 px-7 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl transition-all duration-200 shadow-lg shadow-indigo-900/40 text-sm">
+            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+            Book an Appointment
+          </a>
+          <a href="#profile"
+            class="inline-flex items-center gap-2 px-7 py-3.5 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white border border-white/25 font-medium rounded-xl transition-all duration-200 text-sm">
+            Meet the Doctor
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+
+        <!-- Quick stats bar -->
+        <div class="mt-14 flex flex-wrap gap-8 border-t border-white/15 pt-8">
+          <div>
+            <div class="font-display text-3xl text-white font-semibold">15+</div>
+            <div class="text-xs text-white/50 uppercase tracking-widest mt-0.5">Years Experience</div>
+          </div>
+          <div>
+            <div class="font-display text-3xl text-white font-semibold">8,000+</div>
+            <div class="text-xs text-white/50 uppercase tracking-widest mt-0.5">Patients Treated</div>
+          </div>
+          <div>
+            <div class="font-display text-3xl text-white font-semibold">4</div>
+            <div class="text-xs text-white/50 uppercase tracking-widest mt-0.5">Core Specialties</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════
+       PROFESSIONAL PROFILE
+  ════════════════════════════════════════════════════════ -->
+  <section id="profile" class="py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+
+      <div class="grid md:grid-cols-2 gap-16 items-start">
+
+        <!-- Left: Bio -->
+        <div class="reveal">
+          <p class="ruled-title text-xs uppercase tracking-widest text-indigo-600 font-semibold mb-4">About the Doctor</p>
+          <h2 class="font-display text-5xl text-slate-900 leading-tight mb-6">
+            A physician driven by<br/><em>science &amp; empathy</em>
+          </h2>
+          <p class="text-slate-500 leading-relaxed mb-5">
+            Dr. Stephen Strange is a fellowship-trained dermatologist with over 15 years of clinical experience. He combines evidence-based medicine with a patient-first philosophy to deliver outcomes that are both measurable and meaningful.
+          </p>
+          <p class="text-slate-500 leading-relaxed">
+            His practice focuses on medical dermatology, cosmetic procedures, and complex skin conditions — serving patients across every age group with the same level of personalised attention.
+          </p>
+        </div>
+
+        <!-- Right: Credential grid -->
+        <div class="grid sm:grid-cols-2 gap-5 reveal" style="transition-delay:0.12s">
+
+          <!-- Education card -->
+          <div class="lift bg-slate-50 border border-slate-100 rounded-2xl p-6">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center mb-4">
+              <i data-lucide="graduation-cap" class="w-5 h-5 text-indigo-600"></i>
+            </div>
+            <h3 class="font-display text-lg text-slate-900 mb-2">Education</h3>
+            <ul class="text-sm text-slate-500 space-y-1.5">
+              <li class="flex items-start gap-2"><span class="mt-1 w-1 h-1 rounded-full bg-indigo-400 shrink-0"></span>MD — Johns Hopkins University</li>
+              <li class="flex items-start gap-2"><span class="mt-1 w-1 h-1 rounded-full bg-indigo-400 shrink-0"></span>Residency — NYU Langone Medical</li>
+              <li class="flex items-start gap-2"><span class="mt-1 w-1 h-1 rounded-full bg-indigo-400 shrink-0"></span>Fellowship — Harvard Dermatology</li>
+            </ul>
+          </div>
+
+          <!-- Certification card -->
+          <div class="lift bg-slate-50 border border-slate-100 rounded-2xl p-6">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center mb-4">
+              <i data-lucide="badge-check" class="w-5 h-5 text-indigo-600"></i>
+            </div>
+            <h3 class="font-display text-lg text-slate-900 mb-2">Certifications</h3>
+            <ul class="text-sm text-slate-500 space-y-1.5">
+              <li class="flex items-start gap-2"><span class="mt-1 w-1 h-1 rounded-full bg-indigo-400 shrink-0"></span>Board Certified — Dermatology</li>
+              <li class="flex items-start gap-2"><span class="mt-1 w-1 h-1 rounded-full bg-indigo-400 shrink-0"></span>AAD Member</li>
+              <li class="flex items-start gap-2"><span class="mt-1 w-1 h-1 rounded-full bg-indigo-400 shrink-0"></span>Laser Surgery Certified</li>
+            </ul>
+          </div>
+
+          <!-- Recognition card -->
+          <div class="lift bg-indigo-600 rounded-2xl p-6 sm:col-span-2">
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                <i data-lucide="award" class="w-5 h-5 text-white"></i>
+              </div>
+              <div>
+                <h3 class="font-display text-lg text-white mb-1">Recognition</h3>
+                <p class="text-indigo-200 text-sm leading-relaxed">Named "Top Doctor in Dermatology" by New York Magazine (2019–2024). Published research in the Journal of the American Academy of Dermatology.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════
+       SPECIALTIES
+  ════════════════════════════════════════════════════════ -->
+  <section id="specialties" class="py-24 bg-slate-900 overflow-hidden relative">
+    <!-- subtle glow -->
+    <div class="absolute top-0 right-0 w-[30rem] h-[30rem] bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16 reveal">
+        <p class="text-xs uppercase tracking-widest text-indigo-400 font-semibold mb-3">Areas of Expertise</p>
+        <h2 class="font-display text-5xl text-white leading-tight">Core Specialties</h2>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+        <!-- Acne -->
+        <div class="lift reveal group bg-white/5 hover:bg-white/8 border border-white/10 rounded-2xl p-7 cursor-default" style="transition-delay:0.05s">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 group-hover:bg-indigo-600/40 transition-colors flex items-center justify-center mb-5">
+            <i data-lucide="sparkles" class="w-6 h-6 text-indigo-400"></i>
+          </div>
+          <h3 class="font-display text-xl text-white mb-2">Acne</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Comprehensive acne management from mild breakouts to severe cystic conditions with lasting results.</p>
+        </div>
+
+        <!-- Hair Loss -->
+        <div class="lift reveal group bg-white/5 hover:bg-white/8 border border-white/10 rounded-2xl p-7 cursor-default" style="transition-delay:0.1s">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 group-hover:bg-indigo-600/40 transition-colors flex items-center justify-center mb-5">
+            <i data-lucide="wind" class="w-6 h-6 text-indigo-400"></i>
+          </div>
+          <h3 class="font-display text-xl text-white mb-2">Hair Loss</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Diagnosis and treatment of alopecia, androgenetic hair loss, PRP therapy, and scalp restoration.</p>
+        </div>
+
+        <!-- Eczema -->
+        <div class="lift reveal group bg-white/5 hover:bg-white/8 border border-white/10 rounded-2xl p-7 cursor-default" style="transition-delay:0.15s">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 group-hover:bg-indigo-600/40 transition-colors flex items-center justify-center mb-5">
+            <i data-lucide="shield" class="w-6 h-6 text-indigo-400"></i>
+          </div>
+          <h3 class="font-display text-xl text-white mb-2">Eczema</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Evidence-based protocols for atopic dermatitis, contact dermatitis, and chronic inflammatory skin diseases.</p>
+        </div>
+
+        <!-- Anti-Aging -->
+        <div class="lift reveal group bg-white/5 hover:bg-white/8 border border-white/10 rounded-2xl p-7 cursor-default" style="transition-delay:0.2s">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 group-hover:bg-indigo-600/40 transition-colors flex items-center justify-center mb-5">
+            <i data-lucide="clock" class="w-6 h-6 text-indigo-400"></i>
+          </div>
+          <h3 class="font-display text-xl text-white mb-2">Anti-Aging</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Botox, fillers, laser resurfacing, and medical-grade skincare regimens for radiant, youthful skin.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════
+       CLINIC DETAILS
+  ════════════════════════════════════════════════════════ -->
+  <section id="clinic" class="py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+
+      <div class="grid md:grid-cols-2 gap-16 items-center">
+
+        <!-- Map placeholder / visual -->
+        <div class="reveal order-2 md:order-1">
+          <div class="relative rounded-3xl overflow-hidden bg-slate-100 aspect-[4/3] flex items-center justify-center">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3022.4!2d-73.985!3d40.758!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDDCsDQ1JzI4LjgiTiA3M8KwNTknMDYuMCJX!5e0!3m2!1sen!2sus!4v1"
+              width="100%" height="100%"
+              style="border:0; filter: grayscale(0.3) contrast(1.05);"
+              allowfullscreen="" loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              title="Clinic location map">
+            </iframe>
+            <!-- Overlay badge -->
+            <div class="absolute bottom-4 left-4 bg-white/95 backdrop-blur-sm rounded-xl px-4 py-2.5 flex items-center gap-2.5 shadow-lg">
+              <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+              <span class="text-xs font-medium text-slate-700">Open Today · 9 AM – 6 PM</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Info -->
+        <div class="reveal order-1 md:order-2" style="transition-delay:0.08s">
+          <p class="ruled-title text-xs uppercase tracking-widest text-indigo-600 font-semibold mb-4">Find Us</p>
+          <h2 class="font-display text-5xl text-slate-900 leading-tight mb-8">Clinic Details</h2>
+
+          <ul class="space-y-6">
+
+            <li class="flex items-start gap-4">
+              <div class="w-11 h-11 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="map-pin" class="w-5 h-5 text-indigo-600"></i>
+              </div>
+              <div>
+                <p class="text-xs uppercase tracking-widest text-slate-400 font-medium mb-0.5">Address</p>
+                <p class="text-slate-700 font-medium">177A Bleecker Street, Suite 12</p>
+                <p class="text-slate-500 text-sm">Greenwich Village, New York, NY 10012</p>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-4">
+              <div class="w-11 h-11 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="phone" class="w-5 h-5 text-indigo-600"></i>
+              </div>
+              <div>
+                <p class="text-xs uppercase tracking-widest text-slate-400 font-medium mb-0.5">Phone</p>
+                <a href="tel:+12125551980" class="text-slate-700 font-medium hover:text-indigo-600 transition-colors">+91 (212) 555-1980</a>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-4">
+              <div class="w-11 h-11 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="mail" class="w-5 h-5 text-indigo-600"></i>
+              </div>
+              <div>
+                <p class="text-xs uppercase tracking-widest text-slate-400 font-medium mb-0.5">Email</p>
+                <a href="mailto:appointments@drstrangeclinic.com" class="text-slate-700 font-medium hover:text-indigo-600 transition-colors">appointments@drstrangeclinic.com</a>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-4">
+              <div class="w-11 h-11 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="clock" class="w-5 h-5 text-indigo-600"></i>
+              </div>
+              <div>
+                <p class="text-xs uppercase tracking-widest text-slate-400 font-medium mb-1.5">Hours</p>
+                <div class="text-sm text-slate-600 space-y-1">
+                  <div class="flex justify-between gap-8"><span>Mon – Fri</span><span class="font-medium text-slate-700">9:00 AM – 6:00 PM</span></div>
+                  <div class="flex justify-between gap-8"><span>Saturday</span><span class="font-medium text-slate-700">10:00 AM – 2:00 PM</span></div>
+                  <div class="flex justify-between gap-8"><span>Sunday</span><span class="text-slate-400">Closed</span></div>
+                </div>
+              </div>
+            </li>
+
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════
+       BOOK APPOINTMENT — desktop drawer + mobile expand
+  ════════════════════════════════════════════════════════ -->
+  <section id="book" class="py-24 bg-slate-50 relative">
+    <div class="max-w-7xl mx-auto px-6">
+
+      <!-- Section header -->
+      <div class="text-center mb-12 reveal">
+        <p class="ruled-title text-xs uppercase tracking-widest text-indigo-600 font-semibold mb-3">Schedule a Visit</p>
+        <h2 class="font-display text-5xl text-slate-900 leading-tight mb-4">Book an Appointment</h2>
+        <p class="text-slate-500 max-w-md mx-auto text-base">Choose a convenient time and we'll confirm within 24 hours.</p>
+      </div>
+
+      <!-- ── DESKTOP layout: trigger card + side drawer ── -->
+      <div class="hidden md:flex gap-8 items-start relative">
+
+        <!-- Left: info card with button -->
+        <div id="book-left" class="flex-1 reveal">
+          <div class="bg-white border border-slate-100 rounded-3xl p-10 shadow-sm shadow-slate-200/50">
+
+            <!-- Promise pills -->
+            <div class="flex flex-wrap gap-3 mb-8">
+              <span class="flex items-center gap-1.5 bg-green-50 text-green-700 text-xs font-medium px-3 py-1.5 rounded-full border border-green-100">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Same-week availability
+              </span>
+              <span class="flex items-center gap-1.5 bg-blue-50 text-blue-700 text-xs font-medium px-3 py-1.5 rounded-full border border-blue-100">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Confidential consultations
+              </span>
+              <span class="flex items-center gap-1.5 bg-indigo-50 text-indigo-700 text-xs font-medium px-3 py-1.5 rounded-full border border-indigo-100">
+                <i data-lucide="star" class="w-3.5 h-3.5"></i> 4.9 ★ patient rating
+              </span>
+            </div>
+
+            <p class="text-slate-500 leading-relaxed mb-8 max-w-md">
+              We'll review your details before your visit so Dr. Strange can focus entirely on you during your consultation.
+            </p>
+
+            <!-- THE MAIN BUTTON — desktop -->
+            <button id="open-drawer-btn"
+              onclick="toggleDrawer()"
+              class="inline-flex items-center gap-2.5 px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl transition-all duration-200 shadow-lg shadow-indigo-200 text-base group">
+              <i data-lucide="calendar-plus" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+              Book an Appointment
+              <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Right: drawer panel -->
+        <div id="apt-drawer"
+          class="w-[420px] shrink-0 bg-white border border-slate-100 rounded-3xl shadow-xl shadow-slate-200/60 p-9 sticky top-24 overflow-auto max-h-[calc(100vh-7rem)]">
+
+          <!-- Drawer header -->
+          <div class="flex items-center justify-between mb-7">
+            <h3 class="font-display text-2xl text-slate-900">Your Details</h3>
+            <button onclick="toggleDrawer()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors text-slate-500 hover:text-slate-800" aria-label="Close form">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- FORM (desktop) -->
+          <div id="form-content-desktop">
+            <form id="apt-form-desktop" onsubmit="submitForm(event,'desktop')" novalidate class="space-y-5">
+
+              <div>
+                <label class="block text-xs font-medium text-slate-500 uppercase tracking-wider mb-1.5" for="name-d">Full Name</label>
+                <input id="name-d" type="text" placeholder="Stephen Strange" required
+                  class="form-input w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 text-sm transition-all duration-200 placeholder:text-slate-400" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-500 uppercase tracking-wider mb-1.5" for="phone-d">Phone Number</label>
+                <input id="phone-d" type="tel" placeholder="+91 0000000000" required
+                  class="form-input w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 text-sm transition-all duration-200 placeholder:text-slate-400" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-500 uppercase tracking-wider mb-1.5" for="email-d">Email Address</label>
+                <input id="email-d" type="email" placeholder="you@example.com" required
+                  class="form-input w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 text-sm transition-all duration-200 placeholder:text-slate-400" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-500 uppercase tracking-wider mb-1.5" for="problem-d">Problem Description</label>
+                <textarea id="problem-d" rows="4" placeholder="Briefly describe your skin or hair concern…" required
+                  class="form-input w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 text-sm transition-all duration-200 placeholder:text-slate-400 resize-none"></textarea>
+              </div>
+
+              <button type="submit"
+                class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl transition-all duration-200 shadow-md shadow-indigo-200 text-sm flex items-center justify-center gap-2">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                Submit Request
+              </button>
+
+              <p class="text-center text-xs text-slate-400">We'll confirm within 24 hours. Your info is private.</p>
+            </form>
+
+            <!-- Success message (desktop) -->
+            <div id="success-desktop" class="hidden text-center py-8">
+              <div class="w-16 h-16 rounded-full bg-green-50 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="check-circle-2" class="w-8 h-8 text-green-500"></i>
+              </div>
+              <h4 class="font-display text-2xl text-slate-900 mb-2">Request Received!</h4>
+              <p class="text-slate-500 text-sm leading-relaxed mb-6">Thank you for reaching out. Dr. Strange's team will confirm your appointment within 24 hours.</p>
+              <button onclick="resetForm('desktop')" class="text-indigo-600 text-sm font-medium hover:underline">Book another →</button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- ── MOBILE layout: full-width card + expand ── -->
+      <div class="md:hidden reveal">
+        <div class="bg-white border border-slate-100 rounded-3xl p-7 shadow-sm">
+
+          <p class="text-slate-500 text-sm leading-relaxed mb-6">Fill in your details and we'll get back to you within 24 hours.</p>
+
+          <!-- THE MAIN BUTTON — mobile -->
+          <button id="open-mobile-btn"
+            onclick="toggleMobile()"
+            class="w-full flex items-center justify-center gap-2.5 px-6 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl transition-all duration-200 shadow-lg shadow-indigo-200 text-base">
+            <i data-lucide="calendar-plus" class="w-5 h-5"></i>
+            <span id="mob-btn-label">Book an Appointment</span>
+            <i data-lucide="chevron-down" id="mob-chevron" class="w-4 h-4 transition-transform duration-300"></i>
+          </button>
+
+          <!-- Expandable form (mobile) -->
+          <div id="apt-mobile">
+            <div class="pt-7">
+
+              <div id="form-content-mobile">
+                <form id="apt-form-mobile" onsubmit="submitForm(event,'mobile')" novalidate class="space-y-5">
+
+                  <div>
+                    <label class="block text-xs font-medium text-slate-500 uppercase tracking-wider mb-1.5" for="name-m">Full Name</label>
+                    <input id="name-m" type="text" placeholder="Stephen Strange" required
+                      class="form-input w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 text-sm transition-all duration-200 placeholder:text-slate-400" />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-medium text-slate-500 uppercase tracking-wider mb-1.5" for="phone-m">Phone Number</label>
+                    <input id="phone-m" type="tel" placeholder="+91 000000000" required
+                      class="form-input w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 text-sm transition-all duration-200 placeholder:text-slate-400" />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-medium text-slate-500 uppercase tracking-wider mb-1.5" for="email-m">Email Address</label>
+                    <input id="email-m" type="email" placeholder="you@example.com" required
+                      class="form-input w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 text-sm transition-all duration-200 placeholder:text-slate-400" />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-medium text-slate-500 uppercase tracking-wider mb-1.5" for="problem-m">Problem Description</label>
+                    <textarea id="problem-m" rows="4" placeholder="Briefly describe your skin or hair concern…" required
+                      class="form-input w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 text-sm transition-all duration-200 placeholder:text-slate-400 resize-none"></textarea>
+                  </div>
+
+                  <button type="submit"
+                    class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl transition-all duration-200 shadow-md shadow-indigo-200 text-sm flex items-center justify-center gap-2">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    Submit Request
+                  </button>
+
+                  <p class="text-center text-xs text-slate-400">We'll confirm within 24 hours. Your info is private.</p>
+                </form>
+
+                <!-- Success message (mobile) -->
+                <div id="success-mobile" class="hidden text-center py-8">
+                  <div class="w-16 h-16 rounded-full bg-green-50 flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="check-circle-2" class="w-8 h-8 text-green-500"></i>
+                  </div>
+                  <h4 class="font-display text-2xl text-slate-900 mb-2">Request Received!</h4>
+                  <p class="text-slate-500 text-sm leading-relaxed mb-6">Thank you! Dr. Strange's team will confirm your appointment within 24 hours.</p>
+                  <button onclick="resetForm('mobile')" class="text-indigo-600 text-sm font-medium hover:underline">Book another →</button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════════════════════════ -->
+  <footer class="bg-slate-900 text-slate-400 py-12">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <span class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs font-semibold">DS</span>
+        <span class="font-display text-white text-lg">Dr. Strange <span class="text-indigo-400">Clinic</span></span>
+      </div>
+      <p class="text-sm text-center">177A Bleecker St, Greenwich Village, NY 10012 &nbsp;·&nbsp; +1 (212) 555-1980</p>
+      <p class="text-xs text-slate-600">© 2025 Dr. Strange Clinic. All rights reserved.</p>
+    </div>
+  </footer>
+
+
+  <!-- ════════════════════════════════════════════════════════
+       JAVASCRIPT
+  ════════════════════════════════════════════════════════ -->
+  <script>
+    /* ── Lucide icon hydration ─────────────────────────── */
+    lucide.createIcons();
+
+    /* ── Mobile nav ────────────────────────────────────── */
+    const mobMenuBtn = document.getElementById('mob-menu-btn');
+    const mobMenu    = document.getElementById('mob-menu');
+    mobMenuBtn.addEventListener('click', () => mobMenu.classList.toggle('hidden'));
+    function closeMobMenu() { mobMenu.classList.add('hidden'); }
+
+    /* ── Desktop drawer toggle ─────────────────────────── */
+    let drawerOpen = false;
+    function toggleDrawer() {
+      const drawer = document.getElementById('apt-drawer');
+      drawerOpen = !drawerOpen;
+      drawer.classList.toggle('open', drawerOpen);
+      // Re-run lucide in case icons were dynamically added
+      lucide.createIcons();
+    }
+
+    /* ── Mobile form expand toggle ─────────────────────── */
+    let mobileOpen = false;
+    function toggleMobile() {
+      const panel   = document.getElementById('apt-mobile');
+      const chevron = document.getElementById('mob-chevron');
+      const label   = document.getElementById('mob-btn-label');
+      mobileOpen = !mobileOpen;
+      panel.classList.toggle('open', mobileOpen);
+      chevron.style.transform = mobileOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      label.textContent = mobileOpen ? 'Close Form' : 'Book an Appointment';
+      lucide.createIcons();
+    }
+
+    /* ── Form submission ───────────────────────────────── */
+    async function submitForm(e, variant) {
+      e.preventDefault();
+      
+      // Your Production Webhook URL
+      const n8nUrl = "https://batman-12.app.n8n.cloud/webhook/patient-intake";
+      
+      const form = document.getElementById(`apt-form-${variant}`);
+      const success = document.getElementById(`success-${variant}`);
+      const suffix = variant === 'desktop' ? 'd' : 'm';
+    
+      // Prepare the payload
+      const payload = {
+        name: document.getElementById(`name-${suffix}`).value,
+        phone: document.getElementById(`phone-${suffix}`).value,
+        email: document.getElementById(`email-${suffix}`).value,
+        problem: document.getElementById(`problem-${suffix}`).value,
+        // Since we don't have a date picker yet, let's timestamp it
+        request_date: new Date().toISOString() 
+      };
+    
+      try {
+        const response = await fetch(n8nUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+    
+        if (response.ok) {
+          form.classList.add('hidden');
+          success.classList.remove('hidden');
+        }
+      } catch (err) {
+        console.error("Connection failed", err);
+        alert("Clinic system is offline. Please call us directly.");
+      }
+    }
+
+    /* ── Reset form ────────────────────────────────────── */
+    function resetForm(variant) {
+      const form    = document.getElementById(`apt-form-${variant}`);
+      const success = document.getElementById(`success-${variant}`);
+      form.reset();
+      form.classList.remove('hidden');
+      success.classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    /* ── Scroll-reveal with IntersectionObserver ───────── */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    /* ── Navbar scroll shadow ──────────────────────────── */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('shadow-md', window.scrollY > 20);
+    });
+  </script>
+
+</body>
+</html>
